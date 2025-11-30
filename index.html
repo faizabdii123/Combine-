@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faiz — Play, Game & Chat</title>
+  <meta name="description" content="Faiz's interactive portfolio hub. Play Mario, join Secret Chat, or race cars directly from your browser." />
+  <meta name="theme-color" content="#05060a">
+
+  <!-- Open Graph / Social Media Meta Tags -->
+  <meta property="og:title" content="Faiz — Play, Game & Chat">
+  <meta property="og:description" content="Interactive landing page for Mario, Chat, and Racing games.">
+  <meta property="og:type" content="website">
+
+  <style>
+    /* --- 1. Variables & Reset --- */
+    :root {
+      --bg-dark: #05060a;
+      --bg-gradient: linear-gradient(160deg, #0b1a36 0%, #04121f 55%, #05060a 100%);
+      --glass-surface: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.06);
+      --glass-highlight: rgba(255, 255, 255, 0.1);
+      
+      --color-primary: #ff6b6b;  /* Mario Red */
+      --color-secondary: #6bffda; /* Chat Teal */
+      --color-tertiary: #b96bff; /* Racing Purple */
+      --text-main: #e9eef8;
+      --text-muted: #94a3b8;
+      
+      --ease-elastic: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Noise texture to prevent gradient banding */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* --- 2. Layout --- */
+    .wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: var(--bg-gradient);
+    }
+
+    .card {
+      width: min(1100px, 100%);
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-top: 1px solid var(--glass-highlight);
+      border-radius: 24px;
+      backdrop-filter: blur(16px) saturate(140%);
+      padding: clamp(1.5rem, 5vw, 3rem);
+      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5);
+      
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3rem;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* --- 3. Typography & Hero --- */
+    .hero {
+      max-width: 540px;
+      z-index: 2;
+    }
+
+    .title {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      margin: 0 0 0.5rem 0;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      background: linear-gradient(to right, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .highlight {
+      color: var(--color-secondary);
+      -webkit-text-fill-color: var(--color-secondary);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 2vw, 1.125rem);
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+
+    /* --- 4. Buttons (CTA) --- */
+    .cta-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: rgba(255,255,255,0.05);
+      color: var(--text-main);
+      padding: 0.8rem 1.4rem;
+      border-radius: 99px;
+      border: 1px solid var(--glass-border);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    
+    .btn:active { transform: translateY(0); }
+
+    /* --- 5. App Icons Grid --- */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      position: relative;
+      perspective: 1000px;
+    }
+
+    .app-icon {
+      --glow: var(--color-primary);
+      position: relative;
+      width: 100px;
+      height: 100px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.4s var(--ease-elastic), box-shadow 0.4s ease;
+      text-decoration: none;
+      outline: none;
+    }
+
+    /* Dynamic Colors for each app */
+    .app-icon[data-app="mario"] { --glow: var(--color-primary); }
+    .app-icon[data-app="chat"]  { --glow: var(--color-secondary); }
+    .app-icon[data-app="car"]   { --glow: var(--color-tertiary); }
+
+    .app-icon:hover, .app-icon:focus-visible {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 0 14px 40px -10px rgba(0,0,0,0.6), 
+                  0 0 0 1px var(--glow),
+                  inset 0 0 20px rgba(255,255,255,0.05);
+      border-color: transparent;
+    }
+
+    .app-icon svg {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+      transition: transform 0.3s ease;
+    }
+
+    .app-icon:hover svg { transform: scale(1.1); }
+
+    .app-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: color 0.3s;
+    }
+    .app-icon:hover .app-label { color: var(--text-main); }
+
+    /* Animated Ring on Hover */
+    .app-icon::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 24px;
+      background: conic-gradient(from 0deg, transparent 70%, var(--glow));
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: -1;
+      filter: blur(8px);
+    }
+    .app-icon:hover::before { opacity: 0.6; }
+
+    /* --- 6. The Mario Runner (Animation) --- */
+    .runner-overlay {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+      display: none; /* Active via JS */
+    }
+
+    .runner-sprite {
+      position: absolute;
+      bottom: 10vh;
+      left: -120px;
+      width: 100px;
+      animation: runAcross 1.8s linear forwards;
+    }
+
+    @keyframes runAcross {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 200px)); }
+    }
+
+    /* Bounce animation for the sprite body */
+    .sprite-bounce {
+      animation: bounce 0.15s infinite alternate;
+      transform-origin: bottom center;
+    }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+
+    /* --- 7. Modal (Replacing Alert) --- */
+    dialog {
+      background: #0f1623;
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+    
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog h2 { margin-top: 0; color: var(--color-secondary); }
+    dialog button.close-modal {
+      margin-top: 1.5rem;
+      background: var(--color-primary);
+      border: none;
+      color: white;
+      padding: 0.5rem 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* --- 8. Responsive Design --- */
+    @media (max-width: 850px) {
+      .card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 2rem;
+      }
+      .cta-row { justify-content: center; }
+      .app-grid { 
+        display: flex; 
+        justify-content: center; 
+        flex-wrap: wrap; 
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+    <main class="card">
+      
+      <!-- Content Section -->
+      <section class="hero">
+        <h1 class="title">Welcome to <span class="highlight">Faiz</span></h1>
+        <p class="subtitle">
+          The central hub for my interactive web projects. Jump into a retro Mario run, chat securely, or hit the racetrack. 
+          Built for speed, styled for impact.
+        </p>
+
+        <nav class="cta-row" aria-label="Site Actions">
+          <button class="btn" id="btnAbout">
+            <span>ℹ️</span> About Faiz
+          </button>
+          <button class="btn" onclick="document.querySelector('.app-grid').scrollIntoView({behavior:'smooth', block:'center'})">
+            <span>👇</span> Start Playing
+          </button>
+        </nav>
+      </section>
+
+      <!-- App Icons Section -->
+      <nav class="app-grid" aria-label="Game Launcher">
+        
+        <!-- Mario -->
+        <button class="app-icon" data-app="mario" data-link="https://faizabdii123.github.io/MARIOGAME/" aria-label="Launch Mario Game">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M10 8h4"></path>
+            <path d="M12 12v4"></path>
+            <path d="M8 16h8"></path>
+          </svg>
+          <span class="app-label">Mario</span>
+        </button>
+
+        <!-- Chat -->
+        <button class="app-icon" data-app="chat" data-link="https://faizabdii123.github.io/Chat/" aria-label="Launch Secret Chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6bffda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <span class="app-label">Secret Chat</span>
+        </button>
+
+        <!-- Car -->
+        <button class="app-icon" data-app="car" data-link="https://faizabdii123.github.io/CAR-RACING-MOTION-GAME-DISTANCE-AND-TIME-GRAPH/" aria-label="Launch Car Racing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#b96bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path>
+            <circle cx="7" cy="17" r="2"></circle>
+            <circle cx="17" cy="17" r="2"></circle>
+          </svg>
+          <span class="app-label">Racing</span>
+        </button>
+
+      </nav>
+    </main>
+  </div>
+
+  <!-- About Modal -->
+  <dialog id="aboutModal">
+    <h2>👨‍💻 About Faiz</h2>
+    <p>Faiz is an educator and creator passionate about building playful web experiences.</p> 
+    <p style="color:var(--text-muted); font-size:0.9rem;">
+      This portal connects you to three hosted GitHub projects: A classic platformer, a secure chat room, and a physics-based racing game.
+    </p>
+    <button class="close-modal" id="closeModal">Got it</button>
+  </dialog>
+
+  <!-- Mario Runner Container (Hidden by default) -->
+  <div class="runner-overlay" id="runnerContainer">
+    <div class="runner-sprite sprite-bounce">
+      <!-- Simple SVG Mario Block -->
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+         <rect x="20" y="10" width="60" height="20" fill="#ff6b6b" rx="4"/>
+         <rect x="25" y="30" width="50" height="25" fill="#fccd9e" rx="4"/>
+         <rect x="20" y="55" width="60" height="30" fill="#2c64d1" rx="4"/>
+         <rect x="30" y="85" width="15" height="15" fill="#333" rx="2"/>
+         <rect x="55" y="85" width="15" height="15" fill="#333" rx="2"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      // Selectors
+      const modal = document.getElementById('aboutModal');
+      const btnAbout = document.getElementById('btnAbout');
+      const btnCloseModal = document.getElementById('closeModal');
+      const runnerContainer = document.getElementById('runnerContainer');
+      const appButtons = document.querySelectorAll('.app-icon');
+
+      // 1. Modal Logic
+      if (btnAbout && modal) {
+          btnAbout.addEventListener('click', () => modal.showModal());
+      }
+      
+      if (btnCloseModal && modal) {
+          btnCloseModal.addEventListener('click', () => modal.close());
+      }
+      
+      // Close when clicking backdrop
+      if (modal) {
+          modal.addEventListener('click', (e) => {
+            const rect = modal.getBoundingClientRect();
+            if (e.clientX < rect.left || e.clientX > rect.right || 
+                e.clientY < rect.top || e.clientY > rect.bottom) {
+              modal.close();
+            }
+          });
+      }
+
+      // 2. Link Handling with Effects
+      appButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault(); // Stop immediate navigation
+          
+          const url = btn.getAttribute('data-link');
+          const type = btn.getAttribute('data-app');
+
+          // If no link, do nothing
+          if (!url) return;
+
+          if (type === 'mario') {
+            triggerMarioRun(url);
+          } else {
+            // Generic bounce/fade for others
+            btn.style.transform = "scale(0.9)";
+            setTimeout(() => {
+              btn.style.transform = "scale(1)";
+              openLink(url);
+            }, 150);
+          }
+        });
+      });
+
+      // 3. Mario Animation Logic
+      function triggerMarioRun(url) {
+        // Check for reduced motion preference
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          openLink(url);
+          return;
+        }
+
+        if (runnerContainer) {
+            runnerContainer.style.display = 'block';
+            
+            // Wait for animation to finish crossing screen (approx 1.5s)
+            setTimeout(() => {
+              openLink(url);
+              // Hide it again a bit later to reset
+              setTimeout(() => {
+                runnerContainer.style.display = 'none';
+              }, 500);
+            }, 1200); 
+        } else {
+            // Fallback if container is missing
+            openLink(url);
+        }
+      }
+
+      // 4. Utility
+      function openLink(url) {
+        // Attempt to open in new tab
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (win) {
+            win.focus();
+        } else {
+            // Fallback for strict blockers
+            window.location.href = url;
+        }
+      }
+
+    });
+  </script>
+</body>
+</html>
+
